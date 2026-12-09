@@ -76,7 +76,7 @@ function Row({ s, i, total, tareas, onRename, onFinal, onUp, onDown, onRemove })
   return (
     <Reorder.Item value={s} dragListener={false} dragControls={controls} className="st-row"
       initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={soft}
-      whileDrag={{ scale: 1.02, zIndex: 5, boxShadow: '0 18px 40px -12px rgba(0,0,0,.65)', backgroundColor: '#1b2320' }}>
+      whileDrag={{ zIndex: 5, backgroundColor: '#1b2320' }}>
       <div className="st-inner">
         <button type="button" className="grip" aria-label={'Arrastrar ' + s.name} onPointerDown={(e) => controls.start(e)}><Icon.grip size={16} /></button>
         <span className="mono dim sm">{num}</span>
