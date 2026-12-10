@@ -15,4 +15,4 @@ const estadoSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model('Estado', estadoSchema, 'estados');
+module.exports = mongoose.model('Estado', estadoSchema, 'Estados');

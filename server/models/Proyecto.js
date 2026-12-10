@@ -12,4 +12,4 @@ const proyectoSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model('Proyecto', proyectoSchema, 'proyectos');
+module.exports = mongoose.model('Proyecto', proyectoSchema, 'Proyectos');

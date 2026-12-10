@@ -31,7 +31,7 @@ const usuarioSchema = new Schema(
   },
   {
     timestamps: true,
-    collection: 'usuarios',
+    collection: 'Usuarios',
     toJSON: {
       transform: (_doc, ret) => {
         delete ret.passwordHash;
