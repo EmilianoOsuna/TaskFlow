@@ -81,7 +81,7 @@ export default function Members() {
                     <td className="mono opt">{String(u.proyectos).padStart(2, '0')}</td>
                     <td>
                       <div className="row gap10">
-                        <span className="mono">{n}</span>
+                        <span className="mono">{n}<span className="m-only muted"> {n === 1 ? 'activa' : 'activas'}</span></span>
                         <div className="dots" aria-hidden="true">
                           {[0, 1, 2, 3].map((k) => <motion.span key={k} animate={{ backgroundColor: k < n ? '#ffd166' : '#252e2a' }} />)}
                         </div>

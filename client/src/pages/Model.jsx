@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { soft } from '../ui.jsx';
+import { Segmented, soft } from '../ui.jsx';
 
 const COLS = [
   { nombre: 'usuarios', nota: 'Quién entra a la app y a qué proyectos pertenece.', campos: [
@@ -26,6 +26,8 @@ const NOTES = [
 export default function Model() {
   // al pasar sobre una referencia se ilumina la colección destino
   const [hot, setHot] = useState(null);
+  // en móvil se ve una colección a la vez
+  const [tab, setTab] = useState('tareas');
   return (
     <div className="stack-page">
       <header className="page-head">
@@ -36,9 +38,12 @@ export default function Model() {
         <p className="muted head-aside">Cuatro colecciones. Cada tarea apunta a su proyecto, su estado y su responsable con un ObjectId.</p>
       </header>
 
+      <Segmented id="coll" className="model-tabs fill" label="Colección" value={tab} onChange={setTab}
+        items={COLS.map((c) => ({ id: c.nombre, label: c.nombre }))} />
+
       <div className="model fit">
         {COLS.map((c, i) => (
-          <motion.section key={c.nombre} className={'coll' + (hot === c.nombre ? ' hot' : '')}
+          <motion.section key={c.nombre} className={'coll' + (hot === c.nombre ? ' hot' : '') + (tab === c.nombre ? ' on' : '')}
             initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ ...soft, delay: 0.06 * i }}>
             <div className="coll-head">
               <div className="row between baseline"><h2>{c.nombre}</h2><span className="mono muted xs">{c.campos.length} campos</span></div>
@@ -49,7 +54,7 @@ export default function Model() {
                 <div key={k} className="fld" onMouseEnter={() => ref && setHot(ref)} onMouseLeave={() => setHot(null)}>
                   <span className="mono">{k}</span>
                   <span className="mono muted ellipsis">{t}</span>
-                  {ref && <span className="ref mono">→ {ref}</span>}
+                  {ref && <button type="button" className="ref mono" onClick={() => setTab(ref)}>→ {ref}</button>}
                 </div>
               ))}
             </div>

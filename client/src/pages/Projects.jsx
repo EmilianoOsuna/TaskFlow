@@ -27,7 +27,7 @@ export default function Projects() {
             <motion.article key={p.code} className="proj" layout
               initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ ...soft, delay: 0.05 * i }}
               whileHover={{ y: -3 }}>
-              <div className="row between mono sm muted"><span>{p.code}</span><span>Entrega {fmtShort(p.entrega)}</span></div>
+              <div className="row between mono sm muted proj-top"><span>{p.code}</span><span>Entrega {fmtShort(p.entrega)}</span></div>
               <div className="proj-copy">
                 <h2>{p.nombre}</h2>
                 <p className="muted">{p.desc}</p>
@@ -35,7 +35,7 @@ export default function Projects() {
               <div className="proj-progress">
                 <div className="row between baseline">
                   <span className="mono big"><Count value={pct} pad={1} suffix="%" /></span>
-                  <span className="muted sm">{hechas} de {total} tareas</span>
+                  <span className="muted sm proj-count">{hechas} de {total} tareas</span>
                 </div>
                 <div className="blocks" role="img" aria-label={`${hechas} de ${total} tareas hechas`}>
                   {Array.from({ length: total }, (_, k) => (
@@ -44,9 +44,10 @@ export default function Projects() {
                   ))}
                 </div>
               </div>
-              <div className="row between">
+              <div className="row between proj-foot">
                 <div className="avatars">
                   {p.miembros.map((m) => <span key={m} className="av sm">{m}</span>)}
+                  <span className="m-only mono muted sm proj-due">{fmtShort(p.entrega)}</span>
                 </div>
                 <a href="#/tablero" className="link-arrow">Abrir tablero <Icon.arrow size={14} /></a>
               </div>

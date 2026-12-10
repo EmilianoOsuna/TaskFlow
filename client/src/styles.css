@@ -308,6 +308,7 @@ select.input { padding: 0 12px; }
 .members tbody tr:hover { background: #1b232099; }
 .col-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .col-txt small { font-size: 12px; }
+.m-only { display: none; }
 .role { display: inline-flex; height: 24px; align-items: center; padding: 0 9px; border-radius: 999px; background: var(--line); font-size: 12px; }
 .role.admin { background: #c6f36b1f; color: var(--accent); }
 .dots { display: flex; gap: 3px; }
@@ -351,7 +352,8 @@ select.input { padding: 0 12px; }
 .fld:last-child { border-bottom: 0; }
 .fld .muted { text-align: right; }
 .fld:hover { background: var(--raise); }
-.ref { grid-column: 1 / -1; font-size: 11px; color: var(--accent); }
+.ref { grid-column: 1 / -1; justify-self: start; padding: 0; border: 0; background: none; font-size: 11px; color: var(--accent); cursor: pointer; }
+.seg.model-tabs { display: none; }
 .model-notes { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .model-notes > div { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
 .model-notes h3 { font-size: 15px; font-weight: 600; }
@@ -482,8 +484,38 @@ select.input { padding: 0 12px; }
   .grid2 { grid-template-columns: 1fr 1fr; }
   .model { grid-template-columns: 1fr; }
   .model-notes { display: none; }
-  .members td:nth-child(2), .members th:nth-child(2) { display: none; }
-  .col-txt small { max-width: 44vw; }
+  /* proyectos: tarjeta compacta de 3 renglones (título + %, barra, integrantes + entrega + enlace) */
+  .projects { grid-template-columns: 1fr; gap: 10px; padding-bottom: 8px; }
+  .proj { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; padding: 14px; }
+  .proj-top, .proj-copy p, .proj-count { display: none; }
+  .proj-copy, .proj-progress, .proj-progress > .row { display: contents; }
+  .proj h2 { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .proj .big { font-size: 18px; }
+  .proj .blocks, .proj-foot { grid-column: 1 / -1; }
+  .proj .blocks > span { height: 6px; }
+  .proj-due { margin-left: 10px; align-self: center; }
+  /* modelo: una colección a la vez con pestañas */
+  .seg.model-tabs { display: grid; }
+  .model-tabs button { font-family: var(--mono); font-size: 12px; }
+  .coll:not(.on) { display: none; }
+  /* integrantes: cada fila pasa a ser una tarjeta de dos renglones, sin scroll horizontal */
+  .members, .members tbody { display: block; }
+  .members thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .members tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "who who who act" "rol tar . ."; align-items: center; gap: 8px 10px; padding: 12px 14px; border-bottom: 1px solid var(--line-soft); }
+  .members tr:last-child { border-bottom: 0; }
+  .members td, .members td:first-child { padding: 0; border: 0; min-width: 0; }
+  .members td:nth-child(1) { grid-area: who; }
+  .members td:nth-child(2) { grid-area: rol; margin-left: 46px; }
+  .members td:nth-child(4) { grid-area: tar; font-size: 13px; white-space: nowrap; }
+  .members td:nth-child(6) { grid-area: act; }
+  .members td:nth-child(1) .av { width: 36px; height: 36px; }
+  .m-only { display: inline; }
+}
+@media (max-width: 640px) and (max-height: 700px) {
+  .members tr { padding: 9px 12px; gap: 6px 10px; }
+  .projects { gap: 8px; }
+  .proj { padding: 11px 12px; gap: 8px 12px; }
+  .proj h2 { font-size: 15px; }
   .st-inner { gap: 8px; }
   .sheet-form .btn { padding: 0 14px; }
   .hide-sm { display: none; }
