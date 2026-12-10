@@ -81,9 +81,49 @@ const crearTareasBulk = async (req, res) => {
     }
 };
 
+// PUT /api/tareas/:id
+// Actualiza solo los campos que se envían y vuelve a validarlos
+const actualizarTarea = async (req, res) => {
+    try {
+        const cambios = req.body;
+        if (!cambios || typeof cambios !== 'object' || Array.isArray(cambios) || Object.keys(cambios).length === 0) {
+            return res.status(400).json({ error: 'No se enviaron campos para actualizar' });
+        }
+
+        const tarea = await Tarea.findByIdAndUpdate(
+            req.params.id,
+            { $set: cambios },
+            { new: true, runValidators: true }
+        );
+
+        if (!tarea) {
+            return res.status(404).json({ error: 'Tarea no encontrada' });
+        }
+        res.status(200).json(tarea);
+    } catch (e) {
+        responderError(res, e);
+    }
+};
+
+// DELETE /api/tareas/:id
+const eliminarTarea = async (req, res) => {
+    try {
+        const tarea = await Tarea.findByIdAndDelete(req.params.id);
+
+        if (!tarea) {
+            return res.status(404).json({ error: 'Tarea no encontrada' });
+        }
+        res.status(200).json({ mensaje: 'Tarea eliminada', tarea });
+    } catch (e) {
+        responderError(res, e);
+    }
+};
+
 module.exports = {
     obtenerTareas,
     obtenerTarea,
     crearTarea,
-    crearTareasBulk
+    crearTareasBulk,
+    actualizarTarea,
+    eliminarTarea
 };

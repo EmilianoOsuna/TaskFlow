@@ -5,12 +5,16 @@ const {
     obtenerTareas,
     obtenerTarea,
     crearTarea,
-    crearTareasBulk
+    crearTareasBulk,
+    actualizarTarea,
+    eliminarTarea
 } = require('../controllers/tareas');
 
 router.get('/', obtenerTareas);
 router.get('/:id', validarId, obtenerTarea);
 router.post('/', crearTarea);
 router.post('/bulk', crearTareasBulk);
+router.put('/:id', validarId, actualizarTarea);
+router.delete('/:id', validarId, eliminarTarea);
 
 module.exports = router;
