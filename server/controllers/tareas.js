@@ -119,11 +119,54 @@ const eliminarTarea = async (req, res) => {
     }
 };
 
+// PATCH /api/tareas/:id/mover
+// Body: { estadoId, orden } (el orden es opcional). Sirve para el drag & drop.
+const moverTarea = async (req, res) => {
+    try {
+        const { estadoId, orden } = req.body || {};
+
+        if (estadoId === undefined) {
+            return res.status(400).json({ error: 'El estadoId es obligatorio' });
+        }
+        if (typeof estadoId !== 'string' || !/^[0-9a-fA-F]{24}$/.test(estadoId)) {
+            return res.status(400).json({ error: 'El estadoId no es un ObjectId válido' });
+        }
+        if (orden !== undefined && (typeof orden !== 'number' || !Number.isFinite(orden))) {
+            return res.status(400).json({ error: 'El orden debe ser un número' });
+        }
+
+        const cambios = { estadoId };
+        if (orden !== undefined) cambios.orden = orden;
+
+        const resultado = await Tarea.updateOne(
+            { _id: req.params.id },
+            { $set: cambios },
+            { runValidators: true }
+        );
+
+        if (resultado.matchedCount === 0) {
+            return res.status(404).json({ error: 'Tarea no encontrada' });
+        }
+
+        const tarea = await Tarea.findById(req.params.id)
+            .populate('estadoId', 'nombre')
+            .populate('asignadoA', 'nombre');
+
+        if (!tarea) {
+            return res.status(404).json({ error: 'Tarea no encontrada' });
+        }
+        res.status(200).json(tarea);
+    } catch (e) {
+        responderError(res, e);
+    }
+};
+
 module.exports = {
     obtenerTareas,
     obtenerTarea,
     crearTarea,
     crearTareasBulk,
     actualizarTarea,
-    eliminarTarea
+    eliminarTarea,
+    moverTarea
 };
