@@ -1,1 +1,108 @@
-[]
+[
+    {
+        "titulo": "Diseñar mockups de la página de inicio",
+        "descripcion": "Crear los bocetos de la portada en versión escritorio y móvil.",
+        "proyectoId": "665f1a2b3c4d5e6f70000001",
+        "estadoId": "665f1a2b3c4d5e6f70000012",
+        "asignadoA": "665f1a2b3c4d5e6f70000031",
+        "prioridad": "alta",
+        "fechaLimite": "2026-12-15",
+        "horas": 6,
+        "orden": 0
+    },
+    {
+        "titulo": "Configurar repositorio en GitHub",
+        "descripcion": "Crear el repositorio, las ramas y el archivo .gitignore.",
+        "proyectoId": "665f1a2b3c4d5e6f70000001",
+        "estadoId": "665f1a2b3c4d5e6f70000013",
+        "asignadoA": "665f1a2b3c4d5e6f70000032",
+        "prioridad": "media",
+        "fechaLimite": "2026-12-05",
+        "horas": 2,
+        "orden": 0
+    },
+    {
+        "titulo": "Definir paleta de colores",
+        "descripcion": "Elegir los colores principales y secundarios del sitio.",
+        "proyectoId": "665f1a2b3c4d5e6f70000001",
+        "estadoId": "665f1a2b3c4d5e6f70000013",
+        "asignadoA": "665f1a2b3c4d5e6f70000031",
+        "prioridad": "baja",
+        "fechaLimite": "2026-12-03",
+        "horas": 1.5,
+        "orden": 1
+    },
+    {
+        "titulo": "Implementar formulario de contacto",
+        "descripcion": "Formulario con validaciones y mensaje de confirmación.",
+        "proyectoId": "665f1a2b3c4d5e6f70000001",
+        "estadoId": "665f1a2b3c4d5e6f70000011",
+        "asignadoA": "665f1a2b3c4d5e6f70000033",
+        "prioridad": "alta",
+        "fechaLimite": "2026-12-18",
+        "horas": 5,
+        "orden": 0
+    },
+    {
+        "titulo": "Escribir textos de la sección Acerca de",
+        "descripcion": "Redactar la historia del equipo y la misión del proyecto.",
+        "proyectoId": "665f1a2b3c4d5e6f70000001",
+        "estadoId": "665f1a2b3c4d5e6f70000011",
+        "prioridad": "media",
+        "fechaLimite": "2026-12-20",
+        "horas": 3,
+        "orden": 1
+    },
+    {
+        "titulo": "Crear pantalla de inicio de sesión",
+        "descripcion": "Pantalla con campos de correo y contraseña y manejo de errores.",
+        "proyectoId": "665f1a2b3c4d5e6f70000002",
+        "estadoId": "665f1a2b3c4d5e6f70000022",
+        "asignadoA": "665f1a2b3c4d5e6f70000032",
+        "prioridad": "alta",
+        "fechaLimite": "2026-12-12",
+        "horas": 8,
+        "orden": 0
+    },
+    {
+        "titulo": "Integrar API de notificaciones",
+        "descripcion": "Conectar la app con el servicio de notificaciones push.",
+        "proyectoId": "665f1a2b3c4d5e6f70000002",
+        "estadoId": "665f1a2b3c4d5e6f70000021",
+        "asignadoA": "665f1a2b3c4d5e6f70000033",
+        "prioridad": "media",
+        "fechaLimite": "2026-12-22",
+        "horas": 10,
+        "orden": 0
+    },
+    {
+        "titulo": "Redactar pruebas funcionales",
+        "descripcion": "Escribir los casos de prueba de los flujos principales.",
+        "proyectoId": "665f1a2b3c4d5e6f70000002",
+        "estadoId": "665f1a2b3c4d5e6f70000021",
+        "asignadoA": "665f1a2b3c4d5e6f70000031",
+        "prioridad": "media",
+        "fechaLimite": "2027-01-05",
+        "horas": 4,
+        "orden": 1
+    },
+    {
+        "titulo": "Optimizar carga de imágenes",
+        "descripcion": "Reducir el peso de las imágenes y aplicar carga diferida.",
+        "proyectoId": "665f1a2b3c4d5e6f70000002",
+        "estadoId": "665f1a2b3c4d5e6f70000021",
+        "prioridad": "baja",
+        "orden": 2
+    },
+    {
+        "titulo": "Preparar entorno de pruebas",
+        "descripcion": "Configurar el entorno donde se probará la versión beta.",
+        "proyectoId": "665f1a2b3c4d5e6f70000002",
+        "estadoId": "665f1a2b3c4d5e6f70000023",
+        "asignadoA": "665f1a2b3c4d5e6f70000032",
+        "prioridad": "media",
+        "fechaLimite": "2026-12-01",
+        "horas": 3,
+        "orden": 0
+    }
+]
