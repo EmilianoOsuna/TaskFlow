@@ -57,7 +57,33 @@ const obtenerTarea = async (req, res) => {
     }
 };
 
+// POST /api/tareas
+const crearTarea = async (req, res) => {
+    try {
+        const tarea = await new Tarea(req.body).save();
+        res.status(201).json(tarea);
+    } catch (e) {
+        responderError(res, e);
+    }
+};
+
+// POST /api/tareas/bulk
+// Recibe un arreglo de tareas. Si alguna no es válida, no se guarda ninguna.
+const crearTareasBulk = async (req, res) => {
+    try {
+        if (!Array.isArray(req.body) || req.body.length === 0) {
+            return res.status(400).json({ error: 'Se esperaba un arreglo con al menos una tarea' });
+        }
+        const tareas = await Tarea.insertMany(req.body);
+        res.status(201).json(tareas);
+    } catch (e) {
+        responderError(res, e);
+    }
+};
+
 module.exports = {
     obtenerTareas,
-    obtenerTarea
+    obtenerTarea,
+    crearTarea,
+    crearTareasBulk
 };
