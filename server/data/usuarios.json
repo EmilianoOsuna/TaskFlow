@@ -1,1 +1,50 @@
-[]
+[
+  {
+    "nombre": "Emiliano Osuna",
+    "email": "emiliano@tepic.tecnm.mx",
+    "password": "password123",
+    "rol": "admin"
+  },
+  {
+    "nombre": "Daniel Admin",
+    "email": "danieladmin@tepic.tecnm.mx",
+    "password": "password123",
+    "rol": "admin"
+  },
+  {
+    "nombre": "Emily Garcia",
+    "email": "emily@tepic.tecnm.mx",
+    "password": "password123",
+    "rol": "miembro"
+  },
+  {
+    "nombre": "Daniel Veliz",
+    "email": "daniel@tepic.tecnm.mx",
+    "password": "password123",
+    "rol": "miembro"
+  },
+  {
+    "nombre": "Gandhi Isais",
+    "email": "gandhi@tepic.tecnm.mx",
+    "password": "password123",
+    "rol": "miembro"
+  },
+  {
+    "nombre": "Andrea Torres",
+    "email": "andrea@tepic.tecnm.mx",
+    "password": "password123",
+    "rol": "miembro"
+  },
+  {
+    "nombre": "Luis Castillo",
+    "email": "luis@tepic.tecnm.mx",
+    "password": "password123",
+    "rol": "miembro"
+  },
+  {
+    "nombre": "Fernanda Navarro",
+    "email": "fernanda@tepic.tecnm.mx",
+    "password": "password123",
+    "rol": "miembro"
+  }
+]
