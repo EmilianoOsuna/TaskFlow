@@ -1,9 +1,15 @@
 const express = require('express');
-// const ctrl = require('../controllers/usuarios');
-// const validarId = require('../middlewares/validarId');
+const ctrl = require('../controllers/usuarios');
+const validarId = require('../middlewares/validarId');
 
 const router = express.Router();
 
-// Aquí van las rutas de /api/usuarios (ver EQUIPO.md)
+router.get('/', ctrl.listar);
+router.post('/', ctrl.crear);
+router.post('/bulk', ctrl.crearBulk);
+router.post('/login', ctrl.login);
+router.get('/:id', validarId, ctrl.obtenerPorId);
+router.put('/:id', validarId, ctrl.actualizar);
+router.delete('/:id', validarId, ctrl.eliminar);
 
 module.exports = router;
