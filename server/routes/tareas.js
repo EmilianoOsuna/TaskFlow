@@ -1,9 +1,22 @@
 const express = require('express');
-// const ctrl = require('../controllers/tareas');
-// const validarId = require('../middlewares/validarId');
-
 const router = express.Router();
+const validarId = require('../middlewares/validarId');
+const {
+    obtenerTareas,
+    obtenerTarea,
+    crearTarea,
+    crearTareasBulk,
+    actualizarTarea,
+    eliminarTarea,
+    moverTarea
+} = require('../controllers/tareas');
 
-// Aquí van las rutas de /api/tareas (ver EQUIPO.md)
+router.get('/', obtenerTareas);
+router.get('/:id', validarId, obtenerTarea);
+router.post('/', crearTarea);
+router.post('/bulk', crearTareasBulk);
+router.put('/:id', validarId, actualizarTarea);
+router.delete('/:id', validarId, eliminarTarea);
+router.patch('/:id/mover', validarId, moverTarea);
 
 module.exports = router;
