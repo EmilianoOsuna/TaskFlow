@@ -1,4 +1,3 @@
-const path = require('path');
 const express = require('express');
 const morgan = require('morgan');
 require('./db');
@@ -9,7 +8,7 @@ const app = express();
 
 app.use(morgan('dev'));
 app.use(express.json());
-app.use(express.static(path.join(__dirname, '../client/dist'))); // el frontend ya compilado
+app.use(express.static('public')); // frontend compilado (npm run build); en Vercel lo sirve su CDN
 
 // Rutas de la API: cada compañero trabaja solo en su archivo de routes/
 app.use('/api/usuarios', require('./routes/usuarios'));

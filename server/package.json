@@ -4,6 +4,7 @@
   "main": "index.js",
   "type": "commonjs",
   "scripts": {
+    "build": "npm --prefix ../client install && npm --prefix ../client run build && rm -rf public && cp -r ../client/dist public",
     "start": "node --watch --env-file=.env index.js"
   },
   "dependencies": {
