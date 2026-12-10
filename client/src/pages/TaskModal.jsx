@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useStore, PRIO } from '../store.jsx';
-import { Icon, Modal, PrioBars, Segmented, Select, go } from '../ui.jsx';
+import { DatePicker, Icon, Modal, PrioBars, Segmented, Select, Stepper, go } from '../ui.jsx';
 
 export default function TaskModal({ code, estadoInicial }) {
   const { tasks, estados, proyectos, users, update } = useStore();
@@ -65,14 +65,11 @@ export default function TaskModal({ code, estadoInicial }) {
           </div>
           <div className="field">
             <label htmlFor="fecha">Fecha límite</label>
-            <input id="fecha" type="date" className="input sunk" value={f.due} onChange={set('due')} required />
+            <DatePicker id="fecha" className="sunk" value={f.due} onChange={set('due')} />
           </div>
           <div className="field">
             <label htmlFor="horas">Estimación</label>
-            <div className="input sunk row gap8 suffix">
-              <input id="horas" type="number" min="0" value={f.horas} onChange={set('horas')} />
-              <span className="muted">horas</span>
-            </div>
+            <Stepper id="horas" value={f.horas} onChange={set('horas')} suffix="horas" />
           </div>
         </div>
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useStore, fmtShort } from '../store.jsx';
-import { Icon, Count, Crumbs, Modal, go, spring, soft } from '../ui.jsx';
+import { Icon, Count, Crumbs, DatePicker, Modal, go, spring, soft } from '../ui.jsx';
 
 export default function Projects() {
   const { proyectos, tasks, estados } = useStore();
@@ -87,7 +87,7 @@ export function NewProject() {
         </div>
         <div className="field">
           <label htmlFor="fecha">Entrega</label>
-          <input id="fecha" type="date" className="input sunk" value={f.entrega} onChange={(e) => setF({ ...f, entrega: e.target.value })} required />
+          <DatePicker id="fecha" className="sunk" value={f.entrega} onChange={(v) => setF({ ...f, entrega: v })} />
         </div>
         <div className="field">
           <span className="lbl" id="lbl-int">Integrantes</span>

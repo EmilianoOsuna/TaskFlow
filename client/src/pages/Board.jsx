@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react';
-import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion, useDragControls } from 'motion/react';
 import { useStore, PRIO, fmtDue, fmtShort } from '../store.jsx';
 import { Icon, PrioBars, Count, Segmented, spring, soft } from "../ui.jsx";
 
 const NAMES = { EO: 'Emiliano Osuna', HM: 'Integrante 2', JR: 'Integrante 3', AL: 'Integrante 4' };
 const pie = (f) => (f * 18.85).toFixed(2) + ' 18.85';
-const canDrag = () => matchMedia('(pointer: fine)').matches;
 
 export default function Board() {
   const { estados, tasks, proyectos, update } = useStore();
@@ -99,8 +98,8 @@ export default function Board() {
                     )}
                   </AnimatePresence>
                   {list.map((t, k) => (
-                    <Card key={t.code} t={t} i={k} e={e} last={last} next={estados[i + 1]}
-                      onMove={() => move(t.code, estados[i + 1].id)}
+                    <Card key={t.code} t={t} i={k} e={e} last={last} prev={estados[i - 1]} next={estados[i + 1]}
+                      onMove={(to) => move(t.code, to.id)}
                       onStart={() => setDragging(t.code)}
                       onDrag={(x) => setOver(colAt(x))}
                       onEnd={(x) => { const c = colAt(x); if (c && c !== t.estado) move(t.code, c); setDragging(null); setOver(null); }} />
@@ -116,13 +115,15 @@ export default function Board() {
   );
 }
 
-function Card({ t, i, e, last, next, onMove, onStart, onDrag, onEnd }) {
+function Card({ t, i, e, last, prev, next, onMove, onStart, onDrag, onEnd }) {
   const p = PRIO[t.prio];
   const moved = useRef(false);
+  // solo el mouse arrastra; el dedo siempre hace scroll (sin touch-action: none)
+  const drag = useDragControls();
   return (
     <motion.article layout layoutId={t.code} className="card" style={{ '--edge': e.color + '2e' }}
       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.03 * i, layout: spring }}
-      drag={canDrag()} dragSnapToOrigin dragMomentum={false} dragElastic={1}
+      drag dragListener={false} dragControls={drag} onPointerDown={(ev) => ev.pointerType === 'mouse' && drag.start(ev)} dragSnapToOrigin dragMomentum={false} dragElastic={1}
       whileHover={{ y: -2 }} whileDrag={{ scale: 1.04, rotate: -2, zIndex: 50, cursor: 'grabbing', boxShadow: '0 24px 48px -12px rgba(0,0,0,.6), 0 0 0 1px ' + e.color + '66' }}
       onDragStart={() => { moved.current = true; onStart(); }}
       onDrag={(_, info) => onDrag(info.point.x - scrollX)}
@@ -136,21 +137,31 @@ function Card({ t, i, e, last, next, onMove, onStart, onDrag, onEnd }) {
       </div>
       <a href={'#/tarea/' + t.code} className={'card-title' + (last ? ' done' : '')} draggable={false}
         onClick={(ev) => moved.current && ev.preventDefault()}>{t.title}</a>
-      <div className="row between gap8">
-        <div className="row gap10">
+      <div className="row between gap8 card-foot">
+        <div className="row gap8">
           <span className="av sm" title={NAMES[t.who] || t.who}>{t.who}</span>
-          <span className="row gap5 mono muted sm"><Icon.cal size={13} />{fmtDue(t.due)}</span>
+          <span className="row gap5 mono muted sm due"><Icon.cal size={13} />{fmtDue(t.due)}</span>
         </div>
-        {last ? (
-          <motion.span className="row gap5 mono xs accent" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring}>
-            <Icon.check size={14} />HECHA
-          </motion.span>
-        ) : (
-          <motion.button type="button" className="icon-btn move" onClick={onMove} onPointerDownCapture={(ev) => ev.stopPropagation()}
-            aria-label={'Mover a ' + next.name} title={'Mover a ' + next.name} whileHover={{ x: 2 }} whileTap={{ scale: 0.9 }}>
-            <Icon.arrow size={16} />
-          </motion.button>
-        )}
+        <div className="row gap6">
+          {last && (
+            <motion.span className="row gap5 mono xs accent" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring}>
+              <Icon.check size={14} /><span className="hecha-txt">HECHA</span>
+            </motion.span>
+          )}
+          {/* ‹ › en un solo bloque: regresar y avanzar de columna */}
+          <div className="move-group" onPointerDownCapture={(ev) => ev.stopPropagation()}>
+            {prev && (
+              <motion.button type="button" onClick={() => onMove(prev)} aria-label={'Regresar a ' + prev.name} title={'Regresar a ' + prev.name} whileTap={{ scale: 0.85 }}>
+                <Icon.arrowL size={15} />
+              </motion.button>
+            )}
+            {next && (
+              <motion.button type="button" onClick={() => onMove(next)} aria-label={'Mover a ' + next.name} title={'Mover a ' + next.name} whileTap={{ scale: 0.85 }}>
+                <Icon.arrow size={15} />
+              </motion.button>
+            )}
+          </div>
+        </div>
       </div>
     </motion.article>
   );
