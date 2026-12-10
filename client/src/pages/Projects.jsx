@@ -4,7 +4,7 @@ import { useStore, fmtShort } from '../store.jsx';
 import { Icon, Count, Crumbs, DatePicker, Modal, go, spring, soft } from '../ui.jsx';
 
 export default function Projects() {
-  const { proyectos, tasks, estados } = useStore();
+  const { proyectos, tasks, estados, elegir } = useStore();
   const finales = new Set(estados.filter((e) => e.final).map((e) => e.id));
   return (
     <div className="stack-page">
@@ -49,7 +49,7 @@ export default function Projects() {
                   {p.miembros.map((m) => <span key={m} className="av sm">{m}</span>)}
                   <span className="m-only mono muted sm proj-due">{fmtShort(p.entrega)}</span>
                 </div>
-                <a href="#/tablero" className="link-arrow">Abrir tablero <Icon.arrow size={14} /></a>
+                <a href="#/tablero" className="link-arrow" onClick={() => elegir(p._id)}>Abrir tablero <Icon.arrow size={14} /></a>
               </div>
             </motion.article>
           );
@@ -60,13 +60,16 @@ export default function Projects() {
 }
 
 export function NewProject() {
-  const { users, update, proyectos, estados } = useStore();
-  const [sel, setSel] = useState({ EO: true });
+  const { users, update, proyectos, estados, yo } = useStore();
+  const [sel, setSel] = useState({ [yo?.ini]: true });
   const [f, setF] = useState({ nombre: '', desc: '', entrega: '2027-01-15' });
   const close = () => go('/proyectos');
   const count = Object.values(sel).filter(Boolean).length;
+  const [enviado, setEnviado] = useState(false); // el modal sigue vivo durante su animación de salida
   const save = (ev) => {
     ev.preventDefault();
+    if (enviado) return;
+    setEnviado(true);
     const code = 'P-' + String(proyectos.length + 1).padStart(2, '0');
     update('proyectos', (l) => [...l, { code, nombre: f.nombre, desc: f.desc, entrega: f.entrega, hechas: 0, total: 0, miembros: Object.keys(sel).filter((k) => sel[k]) }]);
     close();

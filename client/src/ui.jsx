@@ -332,7 +332,7 @@ const NAV = [
 ];
 
 export function Shell({ route, children }) {
-  const { proyectos, tasks } = useStore();
+  const { proyectos, tasks, proyecto, elegir, yo, salir } = useStore();
   const base = '/' + route.split('/')[1];
   const active = base === '/tarea' ? '/tablero' : base;
   return (
@@ -354,11 +354,12 @@ export function Shell({ route, children }) {
         </nav>
         <div className="side-projects">
           <span className="eyebrow">PROYECTOS</span>
-          {proyectos.slice(0, 4).map((p, i) => {
-            const n = p.code === 'P-01' ? tasks.length : p.total;
+          {proyectos.slice(0, 4).map((p) => {
+            const n = tasks.filter((t) => t.proyecto === p.code).length;
+            const cur = p === proyecto;
             return (
-              <a key={p.code} href={i === 0 ? '#/tablero' : '#/proyectos'} className={i === 0 ? 'cur' : ''}>
-                <span className="sq" style={{ background: i === 0 ? '#c6f36b' : '#34403a' }} />
+              <a key={p.code} href="#/tablero" onClick={() => elegir(p._id)} className={cur ? 'cur' : ''}>
+                <span className="sq" style={{ background: cur ? '#c6f36b' : '#34403a' }} />
                 <span className="grow ellipsis">{p.nombre}</span>
                 <span className="mono">{String(n).padStart(2, '0')}</span>
               </a>
@@ -366,9 +367,9 @@ export function Shell({ route, children }) {
           })}
         </div>
         <div className="me">
-          <span className="av av-accent">EO</span>
-          <div className="me-txt"><span>Emiliano Osuna</span><small>Administrador</small></div>
-          <a href="#/login" className="icon-btn ghost" aria-label="Cerrar sesión" title="Cerrar sesión"><Icon.logout /></a>
+          <span className="av av-accent">{yo?.ini}</span>
+          <div className="me-txt"><span>{yo?.name}</span><small>{yo?.admin ? 'Administrador' : 'Miembro'}</small></div>
+          <a href="#/login" onClick={salir} className="icon-btn ghost" aria-label="Cerrar sesión" title="Cerrar sesión"><Icon.logout /></a>
         </div>
       </aside>
       <main className="main">

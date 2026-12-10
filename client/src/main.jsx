@@ -1,8 +1,8 @@
-import { StrictMode } from 'react';
+import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { StoreProvider } from './store.jsx';
-import { Shell, useHash } from './ui.jsx';
+import { StoreProvider, useStore } from './store.jsx';
+import { Shell, go, useHash } from './ui.jsx';
 import Auth from './pages/Auth.jsx';
 import Board from './pages/Board.jsx';
 import TaskModal from './pages/TaskModal.jsx';
@@ -16,10 +16,13 @@ const PAGES = { '/tablero': Board, '/tarea': Board, '/proyectos': Projects, '/in
 
 function App() {
   const route = useHash();
+  const { sesion, listo, error } = useStore();
   const [path, query = ''] = route.split('?');
   const [, base, arg] = path.split('/');
   const isAuth = base === 'login' || base === 'registro';
   const Page = PAGES['/' + base] || Board;
+  useEffect(() => { if (!isAuth && !sesion) go('/login'); }, [isAuth, sesion]);
+  if (!isAuth && (!sesion || !listo)) return <div className="screen center-msg"><p className="muted">{error ? 'No se pudo conectar con la API: ' + error : 'Cargando…'}</p></div>;
 
   let modal = null;
   if (base === 'tarea') modal = <TaskModal key={arg} code={arg} estadoInicial={new URLSearchParams(query).get('estado')} />;

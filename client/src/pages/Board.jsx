@@ -3,22 +3,21 @@ import { AnimatePresence, LayoutGroup, motion, useDragControls } from 'motion/re
 import { useStore, PRIO, fmtDue, fmtShort } from '../store.jsx';
 import { Icon, PrioBars, Count, Segmented, spring, soft } from "../ui.jsx";
 
-const NAMES = { EO: 'Emiliano Osuna', HM: 'Integrante 2', JR: 'Integrante 3', AL: 'Integrante 4' };
 const pie = (f) => (f * 18.85).toFixed(2) + ' 18.85';
 
 export default function Board() {
-  const { estados, tasks, proyectos, update } = useStore();
+  const { estados, tasks: todas, proyecto, yo, update } = useStore();
+  const tasks = todas.filter((t) => t.proyecto === proyecto?.code);
   const [filtro, setFiltro] = useState('todas');
   const [q, setQ] = useState('');
   const [dragging, setDragging] = useState(null);
   const [over, setOver] = useState(null);
   const cols = useRef([]);
-  const proyecto = proyectos[0];
 
   const query = q.toLowerCase();
   const visibles = tasks.filter((t) =>
     (filtro !== 'alta' || t.prio === 'alta') &&
-    (filtro !== 'mias' || t.who === 'EO') &&
+    (filtro !== 'mias' || t.who === yo?.ini) &&
     (!query || t.title.toLowerCase().includes(query) || t.code.toLowerCase().includes(query)));
 
   const finales = new Set(estados.filter((e) => e.final).map((e) => e.id));
@@ -120,6 +119,7 @@ function Card({ t, i, e, last, prev, next, onMove, onStart, onDrag, onEnd }) {
   const moved = useRef(false);
   // solo el mouse arrastra; el dedo siempre hace scroll (sin touch-action: none)
   const drag = useDragControls();
+  const { users } = useStore();
   return (
     <motion.article layout layoutId={t.code} className="card" style={{ '--edge': e.color + '2e' }}
       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.03 * i, layout: spring }}
@@ -139,7 +139,7 @@ function Card({ t, i, e, last, prev, next, onMove, onStart, onDrag, onEnd }) {
         onClick={(ev) => moved.current && ev.preventDefault()}>{t.title}</a>
       <div className="row between gap8 card-foot">
         <div className="row gap8">
-          <span className="av sm" title={NAMES[t.who] || t.who}>{t.who}</span>
+          <span className="av sm" title={users.find((u) => u.ini === t.who)?.name || 'Sin asignar'}>{t.who}</span>
           <span className="row gap5 mono muted sm due"><Icon.cal size={13} />{fmtDue(t.due)}</span>
         </div>
         <div className="row gap6">

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { Icon, Logo, go, spring, soft } from '../ui.jsx';
+import { useStore } from '../store.jsx';
 
 const COLORS = ['#8f9b93', '#ffd166', '#7cc4ff', '#c6f36b'];
 const SEED = [0, 0, 0, 1, 1, 2, 3, 3].map((col, id) => ({ id, col, w: [72, 54, 86, 64, 78, 58, 70, 50][id] }));
@@ -138,17 +139,29 @@ function Submit({ busy, children }) {
   );
 }
 
-function useSubmit() {
+function useSubmit(accion) {
   const [busy, setBusy] = useState(false);
-  // ponytail: sin backend aún; aquí irá el POST /auth a la API.
-  const submit = (ev) => { ev.preventDefault(); setBusy(true); setTimeout(() => go('/tablero'), 650); };
-  return [busy, submit];
+  const [error, setError] = useState('');
+  const submit = async (ev) => {
+    ev.preventDefault();
+    setBusy(true);
+    setError('');
+    try { await accion(); go('/tablero'); } catch (e) { setError(e.message); setBusy(false); }
+  };
+  return [busy, submit, error];
 }
 
+const FormError = ({ msg }) => (
+  <AnimatePresence>
+    {msg && <motion.p className="form-error" role="alert" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{msg}</motion.p>}
+  </AnimatePresence>
+);
+
 function LoginForm() {
-  const [busy, submit] = useSubmit();
+  const { login } = useStore();
   const [email, setEmail] = useState('emiliano@tepic.tecnm.mx');
-  const [pw, setPw] = useState('taskflow2026');
+  const [pw, setPw] = useState('password123'); // usuario de los datos de ejemplo
+  const [busy, submit, error] = useSubmit(() => login(email, pw));
   return (
     <form className="auth-form" onSubmit={submit}>
       <motion.div className="auth-title" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={soft}>
@@ -163,6 +176,7 @@ function LoginForm() {
         </motion.label>
       </div>
       <motion.div className="fields-stack tight" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...soft, delay: 0.3 }}>
+        <FormError msg={error} />
         <Submit busy={busy}>Entrar</Submit>
         <p className="muted sm fine">La contraseña se guarda cifrada (bcrypt) en la colección <span className="mono txt">usuarios</span>.</p>
       </motion.div>
@@ -174,8 +188,9 @@ const LABELS = ['Muy débil', 'Débil', 'Aceptable', 'Buena', 'Fuerte'];
 const TONES = ['#5e6b64', '#ff8a65', '#ffd166', '#c6f36b', '#c6f36b'];
 
 function RegisterForm({ onProgress }) {
-  const [busy, submit] = useSubmit();
+  const { registrar } = useStore();
   const [f, setF] = useState({ nombre: '', email: '', pw: '' });
+  const [busy, submit, error] = useSubmit(() => registrar(f.nombre.trim(), f.email.trim(), f.pw));
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const pw = f.pw;
   const score = (pw.length >= 8) + (/[A-Z]/.test(pw) || /[^A-Za-z0-9]/.test(pw)) + /[0-9]/.test(pw) + (pw.length >= 12);
@@ -211,6 +226,7 @@ function RegisterForm({ onProgress }) {
         </motion.label>
       </div>
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...soft, delay: 0.35 }}>
+        <FormError msg={error} />
         <Submit busy={busy}>Crear cuenta</Submit>
       </motion.div>
     </form>

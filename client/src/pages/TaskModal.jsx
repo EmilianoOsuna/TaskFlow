@@ -4,18 +4,21 @@ import { useStore, PRIO } from '../store.jsx';
 import { DatePicker, Icon, Modal, PrioBars, Segmented, Select, Stepper, go, toIso } from '../ui.jsx';
 
 export default function TaskModal({ code, estadoInicial }) {
-  const { tasks, estados, proyectos, users, update } = useStore();
+  const { tasks, estados, proyectos, proyecto: actual, users, yo, update } = useStore();
   const existing = tasks.find((t) => t.code === code);
-  const nextNum = Math.max(0, ...tasks.map((t) => +t.code.split('-')[1])) + 1;
+  const nextNum = Math.max(0, ...tasks.map((t) => +t.code.split('-')[1] || 0)) + 1;
   const [f, setF] = useState(existing || {
-    code: 'TF-' + String(nextNum).padStart(2, '0'), title: '', desc: '', prio: 'media', who: 'EO',
-    due: toIso(new Date()), estado: estadoInicial || estados[0].id, proyecto: proyectos[0].code, horas: 1,
+    code: 'TF-' + String(nextNum).padStart(2, '0'), title: '', desc: '', prio: 'media', who: yo?.ini || '—',
+    due: toIso(new Date()), estado: estadoInicial || estados[0].id, proyecto: actual?.code, horas: 1,
   });
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v?.target ? v.target.value : v }));
   const close = () => go('/tablero');
 
+  const [enviado, setEnviado] = useState(false); // el modal sigue vivo durante su animación de salida
   const save = (ev) => {
     ev.preventDefault();
+    if (enviado) return;
+    setEnviado(true);
     update('tasks', (l) => existing ? l.map((t) => (t.code === code ? { ...f, horas: +f.horas } : t)) : [...l, { ...f, horas: +f.horas }]);
     close();
   };
@@ -73,7 +76,7 @@ export default function TaskModal({ code, estadoInicial }) {
           </div>
         </div>
 
-        {existing && <p className="mono dim xs">_id 6756f1c2e4b0a91f3d2c7e10 · {f.code}</p>}
+        {existing && <p className="mono dim xs">_id {existing._id} · {f.code}</p>}
 
         <div className="row between gap12 sheet-foot">
           {existing ? (
