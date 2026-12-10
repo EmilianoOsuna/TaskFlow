@@ -108,9 +108,54 @@ const crearBulk = async (req, res) => {
   }
 };
 
+const actualizar = async (req, res) => {
+  try {
+    const { nombre, email, password, rol } = req.body;
+    const datos = {};
+
+    if (nombre !== undefined) datos.nombre = nombre;
+    if (email !== undefined) datos.email = email;
+    if (rol !== undefined) datos.rol = rol;
+
+    if (password !== undefined) {
+      if (typeof password !== 'string' || !password.trim()) {
+        return res.status(400).json({ error: 'La contraseña no es válida' });
+      }
+      datos.passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+    }
+
+    const usuario = await Usuario.findByIdAndUpdate(req.params.id, datos, {
+      returnDocument: 'after',
+      runValidators: true,
+    });
+
+    if (!usuario) {
+      return res.status(404).json({ error: 'Usuario no encontrado' });
+    }
+
+    res.json(usuario);
+  } catch (err) {
+    manejarError(res, err);
+  }
+};
+
+const eliminar = async (req, res) => {
+  try {
+    const usuario = await Usuario.findByIdAndDelete(req.params.id);
+    if (!usuario) {
+      return res.status(404).json({ error: 'Usuario no encontrado' });
+    }
+    res.json({ mensaje: 'Usuario eliminado', usuario });
+  } catch (err) {
+    manejarError(res, err);
+  }
+};
+
 module.exports = {
   listar,
   obtenerPorId,
   crear,
   crearBulk,
+  actualizar,
+  eliminar,
 };
