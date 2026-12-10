@@ -48,4 +48,4 @@ const tareaSchema = new mongoose.Schema({
 
 tareaSchema.index({ proyectoId: 1, estadoId: 1, orden: 1 });
 
-module.exports = mongoose.model('Tarea', tareaSchema, 'Tareas');
+module.exports = mongoose.model('Tarea', tareaSchema, 'tareas');

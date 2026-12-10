@@ -29,6 +29,18 @@ const listar = async (req, res) => {
   }
 };
 
+const obtener = async (req, res) => {
+  try {
+    const proyecto = await Proyecto.findById(req.params.id)
+      .populate('duenoId', 'nombre email')
+      .populate('miembros', 'nombre email');
+    if (!proyecto) return res.status(404).json({ error: 'Proyecto no encontrado' });
+    res.json(proyecto);
+  } catch (err) {
+    manejarError(res, err);
+  }
+};
+
 const crear = async (req, res) => {
   try {
     const proyecto = await Proyecto.create(req.body);
@@ -53,7 +65,7 @@ const crearBulk = async (req, res) => {
 const actualizar = async (req, res) => {
   try {
     const proyecto = await Proyecto.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     });
     if (!proyecto) return res.status(404).json({ error: 'Proyecto no encontrado' });
@@ -73,4 +85,4 @@ const eliminar = async (req, res) => {
   }
 };
 
-module.exports = { listar, crear, crearBulk, actualizar, eliminar };
+module.exports = { listar, obtener, crear, crearBulk, actualizar, eliminar };

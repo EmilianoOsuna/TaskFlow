@@ -93,7 +93,7 @@ const actualizarTarea = async (req, res) => {
         const tarea = await Tarea.findByIdAndUpdate(
             req.params.id,
             { $set: cambios },
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         );
 
         if (!tarea) {

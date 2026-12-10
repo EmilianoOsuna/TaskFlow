@@ -21,6 +21,16 @@ const listar = async (req, res) => {
   }
 };
 
+const obtener = async (req, res) => {
+  try {
+    const estado = await Estado.findById(req.params.id);
+    if (!estado) return res.status(404).json({ error: 'Estado no encontrado' });
+    res.json(estado);
+  } catch (err) {
+    manejarError(res, err);
+  }
+};
+
 const crear = async (req, res) => {
   try {
     const estado = await Estado.create(req.body);
@@ -45,7 +55,7 @@ const crearBulk = async (req, res) => {
 const actualizar = async (req, res) => {
   try {
     const estado = await Estado.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     });
     if (!estado) return res.status(404).json({ error: 'Estado no encontrado' });
@@ -65,4 +75,4 @@ const eliminar = async (req, res) => {
   }
 };
 
-module.exports = { listar, crear, crearBulk, actualizar, eliminar };
+module.exports = { listar, obtener, crear, crearBulk, actualizar, eliminar };
