@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useStore, PRIO } from '../store.jsx';
-import { Icon, Modal, PrioBars, Segmented, go } from '../ui.jsx';
+import { Icon, Modal, PrioBars, Segmented, Select, go } from '../ui.jsx';
 
 export default function TaskModal({ code, estadoInicial }) {
   const { tasks, estados, proyectos, users, update } = useStore();
@@ -55,15 +55,13 @@ export default function TaskModal({ code, estadoInicial }) {
         <div className="grid2">
           <div className="field">
             <label htmlFor="proyecto">Proyecto</label>
-            <select id="proyecto" className="input sunk" value={f.proyecto} onChange={set('proyecto')}>
-              {proyectos.map((p) => <option key={p.code} value={p.code}>{p.nombre}</option>)}
-            </select>
+            <Select id="proyecto" className="sunk" value={f.proyecto} onChange={set('proyecto')}
+              options={proyectos.map((p, i) => ({ value: p.code, label: p.nombre, icon: <span className="sq" style={{ background: i === 0 ? '#c6f36b' : '#34403a' }} /> }))} />
           </div>
           <div className="field">
             <label htmlFor="asignado">Asignada a</label>
-            <select id="asignado" className="input sunk" value={f.who} onChange={set('who')}>
-              {users.map((u) => <option key={u.ini} value={u.ini}>{u.name}</option>)}
-            </select>
+            <Select id="asignado" className="sunk" value={f.who} onChange={set('who')}
+              options={users.map((u) => ({ value: u.ini, label: u.name, icon: <span className={'av xs' + (u.admin ? ' av-accent' : '')}>{u.ini}</span> }))} />
           </div>
           <div className="field">
             <label htmlFor="fecha">Fecha límite</label>

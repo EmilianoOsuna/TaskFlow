@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useStore, initials } from '../store.jsx';
-import { Icon, Count, Crumbs, spring, soft } from '../ui.jsx';
+import { Icon, Count, Crumbs, Select, spring, soft } from '../ui.jsx';
 
 export default function Members() {
   const { users, tasks, estados, update } = useStore();
@@ -43,9 +43,8 @@ export default function Members() {
               <div className="field grow"><label htmlFor="n-nombre">Nombre</label><input id="n-nombre" className="input sunk" required autoFocus value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} placeholder="Nombre completo" /></div>
               <div className="field grow"><label htmlFor="n-email">Correo</label><input id="n-email" type="email" className="input sunk" required value={d.email} onChange={(e) => setD({ ...d, email: e.target.value })} placeholder="correo@tepic.tecnm.mx" /></div>
               <div className="field"><label htmlFor="n-rol">Rol</label>
-                <select id="n-rol" className="input sunk" value={d.admin ? 'a' : 'm'} onChange={(e) => setD({ ...d, admin: e.target.value === 'a' })}>
-                  <option value="m">Miembro</option><option value="a">Administrador</option>
-                </select>
+                <Select id="n-rol" className="sunk" style={{ minWidth: 170 }} value={d.admin ? 'a' : 'm'} onChange={(v) => setD({ ...d, admin: v === 'a' })}
+                  options={[{ value: 'm', label: 'Miembro' }, { value: 'a', label: 'Administrador' }]} />
               </div>
               <div className="row gap10">
                 <button type="button" className="btn ghost" onClick={() => { setAdding(false); setD({ name: '', email: '', admin: false }); }}>Cancelar</button>

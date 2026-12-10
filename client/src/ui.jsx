@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion } from 'motion/react';
+import { createPortal } from 'react-dom';
 import { PRIO, useStore } from './store.jsx';
 
 /* ---------- router (hash) ---------- */
@@ -48,6 +49,7 @@ export const Icon = {
   edit: (p) => <I {...p} d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4" />,
   up: (p) => <I w={2} {...p} d="M12 19V5M6 11l6-6 6 6" />,
   down: (p) => <I w={2} {...p} d="M12 5v14M6 13l6 6 6-6" />,
+  chevron: (p) => <I w={2} {...p} d="M6 9l6 6 6-6" />,
   grip: (p) => <I w={2.4} {...p} d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />,
 };
 
@@ -102,6 +104,81 @@ export function Segmented({ id, items, value, onChange, label, className = '' })
         );
       })}
     </div>
+  );
+}
+
+/* ---------- select propio (reemplaza al <select> nativo) ---------- */
+export function Select({ id, value, onChange, options, className = '', style }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const [pos, setPos] = useState(null);
+  const btn = useRef(null);
+  const list = useRef(null);
+  const cur = options.find((o) => o.value === value) || options[0];
+
+  const show = () => {
+    const r = btn.current.getBoundingClientRect();
+    const h = Math.min(options.length * 40 + 10, 280);
+    // sin espacio abajo: se abre hacia arriba (nunca genera scroll)
+    const up = innerHeight - r.bottom < h + 12 && r.top > innerHeight - r.bottom;
+    setPos({ left: r.left, minWidth: r.width, top: up ? undefined : r.bottom + 6, bottom: up ? innerHeight - r.top + 6 : undefined, up });
+    setActive(Math.max(0, options.findIndex((o) => o.value === value)));
+    setOpen(true);
+  };
+  const pick = (o) => { onChange(o.value); setOpen(false); btn.current.focus(); };
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e) => { if (!list.current?.contains(e.target) && !btn.current?.contains(e.target)) setOpen(false); };
+    const off = (e) => { if (!list.current?.contains(e.target)) setOpen(false); };
+    addEventListener('pointerdown', outside);
+    addEventListener('resize', off);
+    addEventListener('scroll', off, true);
+    return () => { removeEventListener('pointerdown', outside); removeEventListener('resize', off); removeEventListener('scroll', off, true); };
+  }, [open]);
+
+  const onKey = (e) => {
+    if (!open) {
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); show(); }
+      return;
+    }
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, options.length - 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(options[active]); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(false); }
+    else if (e.key === 'Tab') setOpen(false);
+  };
+
+  return (
+    <>
+      <button ref={btn} id={id} type="button" role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={id + '-list'}
+        aria-activedescendant={open ? `${id}-o${active}` : undefined} style={style}
+        className={'input select ' + className + (open ? ' open' : '')} onClick={() => (open ? setOpen(false) : show())} onKeyDown={onKey}>
+        <span className="menu-label">{cur?.icon}<span className="ellipsis">{cur?.label}</span></span>
+        <motion.span className="chev" animate={{ rotate: open ? 180 : 0 }} transition={spring}><Icon.chevron size={16} /></motion.span>
+      </button>
+      {createPortal(
+        <AnimatePresence>
+          {open && (
+            <motion.ul ref={list} id={id + '-list'} role="listbox" className="menu"
+              style={{ left: pos.left, minWidth: pos.minWidth, top: pos.top, bottom: pos.bottom, transformOrigin: pos.up ? 'bottom' : 'top' }}
+              initial={{ opacity: 0, scale: 0.96, y: pos.up ? 6 : -6 }} animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.12 } }} transition={spring}>
+              {options.map((o, i) => (
+                <li key={o.value} id={`${id}-o${i}`} role="option" aria-selected={o.value === value}
+                  className={(i === active ? 'active ' : '') + (o.value === value ? 'sel' : '')}
+                  onPointerEnter={() => setActive(i)} onPointerDown={(e) => e.preventDefault()} onClick={() => pick(o)}>
+                  {i === active && <motion.span layoutId={id + '-hl'} className="menu-hl" transition={spring} />}
+                  <span className="menu-label">{o.icon}<span className="ellipsis">{o.label}</span></span>
+                  {o.value === value && <motion.span className="menu-check" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring}><Icon.check size={14} /></motion.span>}
+                </li>
+              ))}
+            </motion.ul>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
+    </>
   );
 }
 
