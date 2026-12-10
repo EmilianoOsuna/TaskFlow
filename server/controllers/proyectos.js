@@ -29,4 +29,25 @@ const listar = async (req, res) => {
   }
 };
 
-module.exports = { listar };
+const crear = async (req, res) => {
+  try {
+    const proyecto = await Proyecto.create(req.body);
+    res.status(201).json(proyecto);
+  } catch (err) {
+    manejarError(res, err);
+  }
+};
+
+const crearBulk = async (req, res) => {
+  try {
+    if (!Array.isArray(req.body)) {
+      return res.status(400).json({ error: 'Se esperaba un arreglo de proyectos' });
+    }
+    const proyectos = await Proyecto.insertMany(req.body);
+    res.status(201).json(proyectos);
+  } catch (err) {
+    manejarError(res, err);
+  }
+};
+
+module.exports = { listar, crear, crearBulk };
