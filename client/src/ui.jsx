@@ -121,8 +121,8 @@ function usePop(height, width) {
   const show = () => {
     const r = btn.current.getBoundingClientRect();
     const up = innerHeight - r.bottom < height + 12 && r.top > innerHeight - r.bottom;
-    const w = Math.max(width || 0, r.width);
-    setPos({ left: Math.max(8, Math.min(r.left, innerWidth - w - 8)), minWidth: r.width, top: up ? undefined : r.bottom + 6, bottom: up ? innerHeight - r.top + 6 : undefined, up });
+    const w = width || r.width; // con ancho propio (calendario) no se estira al ancho del campo
+    setPos({ left: Math.max(8, Math.min(r.left, innerWidth - w - 8)), minWidth: width ? undefined : r.width, top: up ? undefined : r.bottom + 6, bottom: up ? innerHeight - r.top + 6 : undefined, up });
     setOpen(true);
   };
   const close = (refocus) => { setOpen(false); if (refocus) btn.current?.focus(); };

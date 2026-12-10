@@ -1,5 +1,6 @@
 // Lógica de proyectos: listar (filtros), crear, crear en bulk, actualizar, eliminar.
 const Proyecto = require('../models/Proyecto');
+const Tarea = require('../models/Tarea');
 
 const manejarError = (res, err) => {
   if (err.name === 'ValidationError' || err.name === 'CastError') {
@@ -79,6 +80,7 @@ const eliminar = async (req, res) => {
   try {
     const proyecto = await Proyecto.findByIdAndDelete(req.params.id);
     if (!proyecto) return res.status(404).json({ error: 'Proyecto no encontrado' });
+    await Tarea.deleteMany({ proyectoId: proyecto._id }); // sin proyecto, sus tareas quedarían huérfanas
     res.json(proyecto);
   } catch (err) {
     manejarError(res, err);

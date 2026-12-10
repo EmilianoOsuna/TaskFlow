@@ -49,7 +49,10 @@ export default function Projects() {
                   {p.miembros.map((m) => <span key={m} className="av sm">{m}</span>)}
                   <span className="m-only mono muted sm proj-due">{fmtShort(p.entrega)}</span>
                 </div>
-                <a href="#/tablero" className="link-arrow" onClick={() => elegir(p._id)}>Abrir tablero <Icon.arrow size={14} /></a>
+                <div className="row gap16">
+                  <a href={'#/proyectos/' + p.code} className="link-arrow muted"><Icon.edit size={14} />Editar</a>
+                  <a href="#/tablero" className="link-arrow" onClick={() => elegir(p._id)}>Abrir tablero <Icon.arrow size={14} /></a>
+                </div>
               </div>
             </motion.article>
           );
@@ -59,10 +62,12 @@ export default function Projects() {
   );
 }
 
-export function NewProject() {
-  const { users, update, proyectos, estados, yo } = useStore();
-  const [sel, setSel] = useState({ [yo?.ini]: true });
-  const [f, setF] = useState({ nombre: '', desc: '', entrega: '2027-01-15' });
+// Crear (code vacío) o editar un proyecto existente: #/proyectos/nuevo y #/proyectos/P-123
+export function ProjectForm({ code }) {
+  const { users, update, proyectos, estados, tasks, yo } = useStore();
+  const existing = proyectos.find((p) => p.code === code);
+  const [sel, setSel] = useState(() => Object.fromEntries((existing?.miembros || [yo?.ini]).map((m) => [m, true])));
+  const [f, setF] = useState({ nombre: existing?.nombre || '', desc: existing?.desc || '', entrega: existing?.entrega || '2027-01-15' });
   const close = () => go('/proyectos');
   const count = Object.values(sel).filter(Boolean).length;
   const [enviado, setEnviado] = useState(false); // el modal sigue vivo durante su animación de salida
@@ -70,15 +75,22 @@ export function NewProject() {
     ev.preventDefault();
     if (enviado) return;
     setEnviado(true);
-    const code = 'P-' + String(proyectos.length + 1).padStart(2, '0');
-    update('proyectos', (l) => [...l, { code, nombre: f.nombre, desc: f.desc, entrega: f.entrega, hechas: 0, total: 0, miembros: Object.keys(sel).filter((k) => sel[k]) }]);
+    const miembros = Object.keys(sel).filter((k) => sel[k]);
+    if (existing) update('proyectos', (l) => l.map((p) => (p.code === code ? { ...p, ...f, miembros } : p)));
+    else update('proyectos', (l) => [...l, { code: 'P-' + String(proyectos.length + 1).padStart(2, '0'), ...f, hechas: 0, total: 0, miembros }]);
+    close();
+  };
+  const remove = () => {
+    const n = tasks.filter((t) => t.proyecto === code).length;
+    if (!confirm(`¿Eliminar "${existing.nombre}" y sus ${n} tareas? No se puede deshacer.`)) return;
+    update('proyectos', (l) => l.filter((p) => p.code !== code)); // la API borra también sus tareas
     close();
   };
   return (
-    <Modal onClose={close} label="Nuevo proyecto">
+    <Modal onClose={close} label={existing ? 'Editar proyecto' : 'Nuevo proyecto'}>
       <form className="sheet-form" onSubmit={save}>
         <div className="row between gap16">
-          <span className="mono muted sm">Proyectos <span className="faint">/</span> Nuevo</span>
+          <span className="mono muted sm">Proyectos <span className="faint">/</span> {existing ? code : 'Nuevo'}</span>
           <a href="#/proyectos" className="icon-btn" aria-label="Cerrar y volver a proyectos"><Icon.close size={16} /></a>
         </div>
         <div className="field tight">
@@ -108,7 +120,7 @@ export function NewProject() {
             })}
           </div>
         </div>
-        <div className="field">
+        {!existing && <div className="field">
           <span className="lbl">Columnas</span>
           <div className="cols-preview">
             <div className="row wrap gap6">
@@ -116,12 +128,14 @@ export function NewProject() {
             </div>
             <span className="muted sm">Se crean con el proyecto. Puedes cambiarlas en <a href="#/estados" className="accent">Estados</a>.</span>
           </div>
-        </div>
+        </div>}
         <div className="row between gap12 sheet-foot">
           <span className="mono muted sm"><Count value={count} /> integrantes</span>
           <div className="row gap10">
-            <a href="#/proyectos" className="btn ghost">Cancelar</a>
-            <motion.button type="submit" className="btn primary" whileTap={{ scale: 0.97 }}>Crear proyecto</motion.button>
+            {existing
+              ? <motion.button type="button" className="btn danger" onClick={remove} whileTap={{ scale: 0.97 }}><Icon.trash size={16} />Eliminar</motion.button>
+              : <a href="#/proyectos" className="btn ghost">Cancelar</a>}
+            <motion.button type="submit" className="btn primary" whileTap={{ scale: 0.97 }}>{existing ? 'Guardar cambios' : 'Crear proyecto'}</motion.button>
           </div>
         </div>
       </form>

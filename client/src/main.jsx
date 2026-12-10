@@ -6,7 +6,7 @@ import { Shell, go, useHash } from './ui.jsx';
 import Auth from './pages/Auth.jsx';
 import Board from './pages/Board.jsx';
 import TaskModal from './pages/TaskModal.jsx';
-import Projects, { NewProject } from './pages/Projects.jsx';
+import Projects, { ProjectForm } from './pages/Projects.jsx';
 import Members from './pages/Members.jsx';
 import States from './pages/States.jsx';
 import Model from './pages/Model.jsx';
@@ -26,7 +26,7 @@ function App() {
 
   let modal = null;
   if (base === 'tarea') modal = <TaskModal key={arg} code={arg} estadoInicial={new URLSearchParams(query).get('estado')} />;
-  if (base === 'proyectos' && arg === 'nuevo') modal = <NewProject key="np" />;
+  if (base === 'proyectos' && arg) modal = <ProjectForm key={arg} code={arg === 'nuevo' ? null : arg} />;
 
   return (
     <AnimatePresence mode="wait" initial={false}>
