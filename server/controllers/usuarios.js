@@ -151,6 +151,31 @@ const eliminar = async (req, res) => {
   }
 };
 
+const login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password || typeof email !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({ error: 'Se requieren email y password' });
+    }
+
+    const usuario = await Usuario.findOne({ email: email.trim().toLowerCase() }).select(
+      '+passwordHash'
+    );
+    if (!usuario) {
+      return res.status(401).json({ error: 'Credenciales inválidas' });
+    }
+
+    const valido = await bcrypt.compare(password, usuario.passwordHash);
+    if (!valido) {
+      return res.status(401).json({ error: 'Credenciales inválidas' });
+    }
+
+    res.status(200).json(usuario);
+  } catch (err) {
+    manejarError(res, err);
+  }
+};
+
 module.exports = {
   listar,
   obtenerPorId,
@@ -158,4 +183,5 @@ module.exports = {
   crearBulk,
   actualizar,
   eliminar,
+  login,
 };
