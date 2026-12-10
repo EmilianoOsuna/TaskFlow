@@ -50,4 +50,27 @@ const crearBulk = async (req, res) => {
   }
 };
 
-module.exports = { listar, crear, crearBulk };
+const actualizar = async (req, res) => {
+  try {
+    const proyecto = await Proyecto.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
+    if (!proyecto) return res.status(404).json({ error: 'Proyecto no encontrado' });
+    res.json(proyecto);
+  } catch (err) {
+    manejarError(res, err);
+  }
+};
+
+const eliminar = async (req, res) => {
+  try {
+    const proyecto = await Proyecto.findByIdAndDelete(req.params.id);
+    if (!proyecto) return res.status(404).json({ error: 'Proyecto no encontrado' });
+    res.json(proyecto);
+  } catch (err) {
+    manejarError(res, err);
+  }
+};
+
+module.exports = { listar, crear, crearBulk, actualizar, eliminar };
