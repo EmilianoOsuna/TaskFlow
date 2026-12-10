@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useStore, PRIO } from '../store.jsx';
-import { DatePicker, Icon, Modal, PrioBars, Segmented, Select, Stepper, go } from '../ui.jsx';
+import { DatePicker, Icon, Modal, PrioBars, Segmented, Select, Stepper, go, toIso } from '../ui.jsx';
 
 export default function TaskModal({ code, estadoInicial }) {
   const { tasks, estados, proyectos, users, update } = useStore();
@@ -9,7 +9,7 @@ export default function TaskModal({ code, estadoInicial }) {
   const nextNum = Math.max(0, ...tasks.map((t) => +t.code.split('-')[1])) + 1;
   const [f, setF] = useState(existing || {
     code: 'TF-' + String(nextNum).padStart(2, '0'), title: '', desc: '', prio: 'media', who: 'EO',
-    due: new Date().toISOString().slice(0, 10), estado: estadoInicial || estados[0].id, proyecto: proyectos[0].code, horas: 1,
+    due: toIso(new Date()), estado: estadoInicial || estados[0].id, proyecto: proyectos[0].code, horas: 1,
   });
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v?.target ? v.target.value : v }));
   const close = () => go('/tablero');

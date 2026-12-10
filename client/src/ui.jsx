@@ -206,7 +206,7 @@ export function Select({ id, value, onChange, options, className = '', style }) 
 /* ---------- calendario propio (reemplaza al input date) ---------- */
 const MESES_L = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const pad2 = (n) => String(n).padStart(2, '0');
-const toIso = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+export const toIso = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 const fromIso = (s) => { const [y, m, d] = (s || toIso(new Date())).split('-').map(Number); return new Date(y, m - 1, d); };
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const sameMonth = (a, b) => a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
@@ -214,17 +214,19 @@ const sameMonth = (a, b) => a.getMonth() === b.getMonth() && a.getFullYear() ===
 export function DatePicker({ id, value, onChange, className = '' }) {
   const p = usePop(352, 296);
   const sel = fromIso(value);
-  const [focus, setFocus] = useState(sel);
+  const [focus, setFocus] = useState(sel);      // día resaltado (teclado / cursor)
+  const [view, setView] = useState(sel);        // mes que se muestra
   const [dir, setDir] = useState(0);
   const today = toIso(new Date());
 
-  const show = () => { setFocus(sel); setDir(0); p.show(); };
-  const goTo = (d) => { if (!sameMonth(d, focus)) setDir(d > focus ? 1 : -1); setFocus(d); };
-  const month = (n) => goTo(new Date(focus.getFullYear(), focus.getMonth() + n, Math.min(focus.getDate(), 28)));
+  const show = () => { setFocus(sel); setView(sel); setDir(0); p.show(); };
+  // el teclado sí puede cambiar de mes; el cursor no (antes saltaba al pasar por días de otro mes)
+  const goTo = (d) => { if (!sameMonth(d, view)) { setDir(d > view ? 1 : -1); setView(d); } setFocus(d); };
+  const month = (n) => goTo(new Date(view.getFullYear(), view.getMonth() + n, Math.min(focus.getDate(), 28)));
   const pick = (d) => { onChange(toIso(d)); p.close(true); };
 
   // 6 semanas fijas, empezando en lunes, para que la altura no brinque
-  const first = new Date(focus.getFullYear(), focus.getMonth(), 1);
+  const first = new Date(view.getFullYear(), view.getMonth(), 1);
   const start = addDays(first, -((first.getDay() + 6) % 7));
   const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
 
@@ -253,8 +255,8 @@ export function DatePicker({ id, value, onChange, className = '' }) {
         <div className="cal">
           <div className="cal-head">
             <button type="button" className="cal-nav" onClick={() => month(-1)} onPointerDown={(e) => e.preventDefault()} aria-label="Mes anterior"><Icon.chevL size={16} /></button>
-            <motion.span key={focus.getMonth() + '-' + focus.getFullYear()} className="cal-title" initial={{ opacity: 0, y: dir * 6 }} animate={{ opacity: 1, y: 0 }} transition={soft}>
-              {MESES_L[focus.getMonth()]} <span className="muted">{focus.getFullYear()}</span>
+            <motion.span key={view.getMonth() + '-' + view.getFullYear()} className="cal-title" initial={{ opacity: 0, y: dir * 6 }} animate={{ opacity: 1, y: 0 }} transition={soft}>
+              {MESES_L[view.getMonth()]} <span className="muted">{view.getFullYear()}</span>
             </motion.span>
             <button type="button" className="cal-nav" onClick={() => month(1)} onPointerDown={(e) => e.preventDefault()} aria-label="Mes siguiente"><Icon.chevR size={16} /></button>
           </div>
@@ -266,8 +268,8 @@ export function DatePicker({ id, value, onChange, className = '' }) {
               return (
                 <button key={iso} id={`${id}-${iso}`} type="button" tabIndex={-1} aria-label={`${d.getDate()} de ${MESES_L[d.getMonth()]} de ${d.getFullYear()}`}
                   aria-pressed={iso === value} aria-current={iso === today ? 'date' : undefined}
-                  className={'cal-day' + (sameMonth(d, focus) ? '' : ' out') + (iso === value ? ' sel' : '') + (iso === today ? ' today' : '')}
-                  onPointerEnter={() => setFocus(d)} onPointerDown={(e) => e.preventDefault()} onClick={() => pick(d)}>
+                  className={'cal-day' + (sameMonth(d, view) ? '' : ' out') + (iso === value ? ' sel' : '') + (iso === today ? ' today' : '')}
+                  onPointerEnter={() => sameMonth(d, view) && setFocus(d)} onPointerDown={(e) => e.preventDefault()} onClick={() => pick(d)}>
                   {isFocus && iso !== value && <motion.span layoutId={id + '-cal-hl'} className="menu-hl" transition={spring} />}
                   <span>{d.getDate()}</span>
                 </button>
