@@ -13,7 +13,7 @@
   color-scheme: dark;
 }
 
-* { box-sizing: border-box; scrollbar-width: none; }
+* { box-sizing: border-box; scrollbar-width: none; -webkit-tap-highlight-color: transparent; }
 *::-webkit-scrollbar { display: none; }
 html, body, #root { height: 100%; margin: 0; overflow: hidden; }
 body { background: var(--bg); color: var(--txt); font-family: var(--sans); -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
