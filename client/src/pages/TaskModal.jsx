@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useStore, PRIO } from '../store.jsx';
-import { DatePicker, Icon, Modal, PrioBars, Segmented, Select, Stepper, go, toIso } from '../ui.jsx';
+import { DatePicker, Icon, Modal, PrioBars, Segmented, Select, Stepper, dialogo, go, toIso } from '../ui.jsx';
 
 export default function TaskModal({ code, estadoInicial }) {
   const { tasks, estados, proyectos, proyecto: actual, users, yo, update } = useStore();
@@ -22,7 +22,11 @@ export default function TaskModal({ code, estadoInicial }) {
     update('tasks', (l) => existing ? l.map((t) => (t.code === code ? { ...f, horas: +f.horas } : t)) : [...l, { ...f, horas: +f.horas }]);
     close();
   };
-  const remove = () => { update('tasks', (l) => l.filter((t) => t.code !== code)); close(); };
+  const remove = async () => {
+    const ok = await dialogo({ titulo: '¿Eliminar esta tarea?', peligro: true, aceptar: 'Eliminar tarea',
+      texto: `“${existing.title}” se borrará del tablero. Esta acción no se puede deshacer.` });
+    if (ok) { update('tasks', (l) => l.filter((t) => t.code !== code)); close(); }
+  };
   const proyecto = proyectos.find((p) => p.code === f.proyecto);
 
   return (

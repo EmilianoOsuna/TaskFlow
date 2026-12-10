@@ -322,6 +322,47 @@ export function Modal({ onClose, children, label }) {
   );
 }
 
+/* ---------- diálogo de confirmación / aviso (reemplaza confirm y alert) ---------- */
+// Uso: if (await dialogo({ titulo, texto, aceptar: 'Eliminar', peligro: true })) …
+//      dialogo({ titulo, texto, cancelar: false })  → aviso con un solo botón
+let abrirDialogo = null;
+export const dialogo = (o) => new Promise((ok) => (abrirDialogo ? abrirDialogo({ ...o, ok }) : ok(confirm(o.texto))));
+
+export function Dialogos() {
+  const [d, setD] = useState(null);
+  useEffect(() => { abrirDialogo = setD; return () => { abrirDialogo = null; }; }, []);
+  const cerrar = (v) => { d.ok(v); setD(null); };
+  useEffect(() => {
+    if (!d) return;
+    // en captura, para que Escape no cierre también el modal que está debajo
+    const k = (e) => { if (e.key === 'Escape') { e.stopPropagation(); cerrar(false); } };
+    addEventListener('keydown', k, true);
+    return () => removeEventListener('keydown', k, true);
+  });
+  const conCancelar = d?.cancelar !== false;
+  return createPortal(
+    <AnimatePresence>
+      {d && (
+        <motion.div className="scrim dlg-scrim" onMouseDown={(e) => e.target === e.currentTarget && cerrar(false)}
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+          <motion.div role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-b" className="dlg"
+            initial={{ opacity: 0, y: 12, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.12 } }} transition={spring}>
+            <span className={'dlg-ico' + (d.peligro ? ' warn' : '')}>{d.peligro ? <Icon.trash size={18} /> : <Icon.check size={18} />}</span>
+            <h2 id="dlg-t">{d.titulo}</h2>
+            {d.texto && <p id="dlg-b" className="muted">{d.texto}</p>}
+            <div className="row gap10 dlg-foot">
+              {conCancelar && <button type="button" className="btn ghost" autoFocus onClick={() => cerrar(false)}>{d.cancelar || 'Cancelar'}</button>}
+              <motion.button type="button" className={'btn ' + (d.peligro ? 'danger-solid' : 'primary')} autoFocus={!conCancelar}
+                onClick={() => cerrar(true)} whileTap={{ scale: 0.97 }}>{d.aceptar || 'Aceptar'}</motion.button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  );
+}
+
 /* ---------- shell: sidebar / rail / barra inferior ---------- */
 const NAV = [
   { to: '/tablero', label: 'Tablero', icon: Icon.board },

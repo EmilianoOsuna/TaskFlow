@@ -2,7 +2,7 @@ import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { StoreProvider, useStore } from './store.jsx';
-import { Shell, go, useHash } from './ui.jsx';
+import { Dialogos, Shell, go, useHash } from './ui.jsx';
 import Auth from './pages/Auth.jsx';
 import Board from './pages/Board.jsx';
 import TaskModal from './pages/TaskModal.jsx';
@@ -29,6 +29,8 @@ function App() {
   if (base === 'proyectos' && arg) modal = <ProjectForm key={arg} code={arg === 'nuevo' ? null : arg} />;
 
   return (
+    <>
+    <Dialogos />
     <AnimatePresence mode="wait" initial={false}>
       {isAuth ? (
         <motion.div key="auth" className="screen" exit={{ opacity: 0, scale: 0.985 }} transition={{ duration: 0.25 }}>
@@ -41,6 +43,7 @@ function App() {
         </motion.div>
       )}
     </AnimatePresence>
+    </>
   );
 }
 

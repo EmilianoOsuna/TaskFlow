@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { dialogo } from './ui.jsx';
 
 // Los datos viven en MongoDB (API de Express en /api). Las páginas usan la misma forma de antes:
 // update('tasks', lista => nuevaLista) actualiza la pantalla al instante y manda a la API
@@ -125,7 +126,7 @@ export function StoreProvider({ children }) {
     ref.current = { ...ref.current, [key]: despues };
     setDb(ref.current); // la pantalla cambia al instante; luego se confirma con el servidor
     sincronizar(key, antes, despues, ref.current, yo)
-      .catch((e) => alert('No se pudo guardar: ' + e.message))
+      .catch((e) => dialogo({ titulo: 'No se pudo guardar', texto: e.message, aceptar: 'Entendido', cancelar: false }))
       .then(recargar)
       .catch((e) => setError(e.message));
   };

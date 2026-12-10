@@ -1,21 +1,23 @@
-import { useState } from 'react';
 import { AnimatePresence, Reorder, motion, useDragControls } from 'motion/react';
 import { useStore } from '../store.jsx';
-import { Icon, Crumbs, spring, soft } from '../ui.jsx';
+import { Icon, Crumbs, dialogo, spring, soft } from '../ui.jsx';
 
 const EXTRA = ['#ff8a65', '#c9a7ff', '#6ee7c8'];
 
 export default function States() {
   const { estados, tasks, update } = useStore();
-  const [msg, setMsg] = useState('');
   const set = (fn) => update('estados', fn);
   const n = (id) => tasks.filter((t) => t.estado === id).length;
 
   const add = () => set((l) => [...l, { id: 'st' + Date.now(), name: 'Nuevo estado', color: EXTRA[l.length % EXTRA.length], final: false }]);
   const swap = (a, b) => set((l) => { const c = l.slice(); [c[a], c[b]] = [c[b], c[a]]; return c; });
-  const remove = (s) => {
-    if (n(s.id)) { setMsg(`“${s.name}” tiene ${n(s.id)} tareas. Muévelas a otra columna primero.`); return; }
-    set((l) => l.filter((x) => x.id !== s.id));
+  const remove = async (s) => {
+    if (n(s.id)) {
+      dialogo({ titulo: `“${s.name}” todavía tiene tareas`, texto: `Mueve sus ${n(s.id)} tareas a otra columna antes de eliminarla.`, aceptar: 'Entendido', cancelar: false });
+      return;
+    }
+    if (await dialogo({ titulo: `¿Eliminar “${s.name}”?`, texto: 'La columna desaparecerá del tablero.', aceptar: 'Eliminar estado', peligro: true }))
+      set((l) => l.filter((x) => x.id !== s.id));
   };
 
   return (
@@ -41,12 +43,7 @@ export default function States() {
               ))}
             </AnimatePresence>
           </Reorder.Group>
-          <AnimatePresence mode="wait">
-            <motion.p key={msg || 'hint'} className={'st-note' + (msg ? ' warn' : '')} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-              onAnimationComplete={() => msg && setTimeout(() => setMsg(''), 3200)}>
-              {msg || 'Para eliminar un estado con tareas, primero muévelas a otra columna.'}
-            </motion.p>
-          </AnimatePresence>
+          <p className="st-note">Para eliminar un estado con tareas, primero muévelas a otra columna.</p>
         </div>
 
         <section aria-label="Vista previa del tablero" className="preview">

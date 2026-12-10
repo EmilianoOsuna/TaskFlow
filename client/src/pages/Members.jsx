@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useStore, initials } from '../store.jsx';
-import { Icon, Count, Crumbs, Select, spring, soft } from '../ui.jsx';
+import { Icon, Count, Crumbs, Select, dialogo, spring, soft } from '../ui.jsx';
 
 export default function Members() {
   const { users, tasks, estados, update } = useStore();
@@ -19,7 +19,11 @@ export default function Members() {
     setD({ name: '', email: '', admin: false });
     setAdding(false);
   };
-  const remove = (u) => {
+  const remove = async (u) => {
+    const n = tasks.filter((t) => t.who === u.ini).length;
+    const ok = await dialogo({ titulo: `¿Eliminar a ${u.name}?`, peligro: true, aceptar: 'Eliminar integrante',
+      texto: n ? (n === 1 ? 'Su tarea quedará sin asignar.' : `Sus ${n} tareas quedarán sin asignar.`) : 'No tiene tareas asignadas.' });
+    if (!ok) return;
     update('users', (l) => l.filter((x) => x.email !== u.email));
     update('tasks', (l) => l.map((t) => (t.who === u.ini ? { ...t, who: '—' } : t)));
   };

@@ -309,6 +309,15 @@ select.input { padding: 0 12px; }
 .col-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .col-txt small { font-size: 12px; }
 .m-only { display: none; }
+.dlg-scrim { z-index: 300; }
+.dlg { width: min(400px, 100%); background: var(--surface); border: 1px solid var(--line-2); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 40px 80px -20px #000; }
+.dlg h2 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
+.dlg p { font-size: 14px; line-height: 1.5; }
+.dlg-ico { width: 40px; height: 40px; margin-bottom: 6px; border-radius: 12px; display: grid; place-items: center; background: #c6f36b14; color: var(--accent); }
+.dlg-ico.warn { background: #ff8a6514; color: var(--warn); }
+.dlg-foot { justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+.btn.danger-solid { background: var(--warn); color: var(--bg); }
+.btn.danger-solid:hover { box-shadow: 0 0 0 4px #ff8a6522; }
 .form-error { margin: 0 0 10px; font-size: 13px; color: #ff8a65; }
 .center-msg { display: grid; place-items: center; }
 .role { display: inline-flex; height: 24px; align-items: center; padding: 0 9px; border-radius: 999px; background: var(--line); font-size: 12px; }
@@ -336,7 +345,6 @@ select.input { padding: 0 12px; }
 .track-sw > span { width: 14px; height: 14px; border-radius: 999px; background: var(--muted); }
 .track-sw.on > span { background: var(--bg); }
 .st-note { padding: 14px 16px; font-size: 13px; line-height: 1.5; color: var(--muted); background: #111714; }
-.st-note.warn { color: var(--warn); }
 .preview { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--deep); }
 .preview-row { display: flex; gap: 6px; align-items: flex-start; }
 .pv-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 8px; border-radius: 10px; background: color-mix(in srgb, var(--c) 6%, transparent); border: 1px solid color-mix(in srgb, var(--c) 20%, transparent); }

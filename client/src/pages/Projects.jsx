@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useStore, fmtShort } from '../store.jsx';
-import { Icon, Count, Crumbs, DatePicker, Modal, go, spring, soft } from '../ui.jsx';
+import { Icon, Count, Crumbs, DatePicker, Modal, dialogo, go, spring, soft } from '../ui.jsx';
 
 export default function Projects() {
   const { proyectos, tasks, estados, elegir } = useStore();
@@ -80,9 +80,11 @@ export function ProjectForm({ code }) {
     else update('proyectos', (l) => [...l, { code: 'P-' + String(proyectos.length + 1).padStart(2, '0'), ...f, hechas: 0, total: 0, miembros }]);
     close();
   };
-  const remove = () => {
+  const remove = async () => {
     const n = tasks.filter((t) => t.proyecto === code).length;
-    if (!confirm(`¿Eliminar "${existing.nombre}" y sus ${n} tareas? No se puede deshacer.`)) return;
+    const ok = await dialogo({ titulo: '¿Eliminar este proyecto?', peligro: true, aceptar: 'Eliminar proyecto',
+      texto: `Se borrarán “${existing.nombre}” y ${n === 1 ? 'su tarea' : `sus ${n} tareas`}. Esta acción no se puede deshacer.` });
+    if (!ok) return;
     update('proyectos', (l) => l.filter((p) => p.code !== code)); // la API borra también sus tareas
     close();
   };
