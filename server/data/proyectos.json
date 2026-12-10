@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "nombre": "Rediseño del sitio web",
+    "descripcion": "Nueva imagen y estructura para el sitio institucional.",
+    "duenoId": "665f1a2b3c4d5e6f7a8b9c01",
+    "miembros": ["665f1a2b3c4d5e6f7a8b9c01", "665f1a2b3c4d5e6f7a8b9c02"],
+    "fechaEntrega": "2027-01-15"
+  },
+  {
+    "nombre": "App móvil de pedidos",
+    "descripcion": "Aplicación para levantar pedidos desde el celular.",
+    "duenoId": "665f1a2b3c4d5e6f7a8b9c02",
+    "miembros": ["665f1a2b3c4d5e6f7a8b9c02", "665f1a2b3c4d5e6f7a8b9c03"],
+    "fechaEntrega": "2027-02-28"
+  },
+  {
+    "nombre": "Migración a MongoDB",
+    "descripcion": "Pasar los datos del sistema anterior a una base NoSQL.",
+    "duenoId": "665f1a2b3c4d5e6f7a8b9c03",
+    "miembros": ["665f1a2b3c4d5e6f7a8b9c01", "665f1a2b3c4d5e6f7a8b9c03"],
+    "fechaEntrega": "2026-12-20"
+  },
+  {
+    "nombre": "Campaña de lanzamiento",
+    "descripcion": "Plan de marketing para el lanzamiento del producto.",
+    "duenoId": "665f1a2b3c4d5e6f7a8b9c01",
+    "miembros": ["665f1a2b3c4d5e6f7a8b9c01"],
+    "fechaEntrega": "2027-03-10"
+  }
+]
