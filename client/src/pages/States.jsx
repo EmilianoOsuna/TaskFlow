@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { AnimatePresence, Reorder, motion, useDragControls } from 'motion/react';
 import { useStore } from '../store.jsx';
 import { Icon, Crumbs, dialogo, spring, soft } from '../ui.jsx';
@@ -70,6 +71,15 @@ export default function States() {
 function Row({ s, i, total, tareas, onRename, onFinal, onUp, onDown, onRemove }) {
   const controls = useDragControls();
   const num = String(i + 1).padStart(2, '0');
+  // El nombre se edita en local y se guarda al salir del campo o con Enter (antes mandaba un PUT por tecla
+  // y, al borrar el texto, la API rechazaba el nombre vacío)
+  const [nombre, setNombre] = useState(s.name);
+  useEffect(() => setNombre(s.name), [s.name]);
+  const guardar = () => {
+    const v = nombre.trim();
+    if (!v) setNombre(s.name);          // vacío: regresa al nombre anterior
+    else if (v !== s.name) onRename(v);
+  };
   return (
     <Reorder.Item value={s} dragListener={false} dragControls={controls} className="st-row"
       initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={soft}
@@ -80,7 +90,8 @@ function Row({ s, i, total, tareas, onRename, onFinal, onUp, onDown, onRemove })
         <span className="st-swatch" style={{ background: s.color + '26', borderColor: s.color }} aria-hidden="true" />
         <div className="st-name">
           <label htmlFor={s.id} className="sr">Nombre del estado {num}</label>
-          <input id={s.id} value={s.name} onChange={(e) => onRename(e.target.value)} />
+          <input id={s.id} value={nombre} onChange={(e) => setNombre(e.target.value)} onBlur={guardar}
+            onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { setNombre(s.name); setTimeout(() => e.target.blur()); } }} />
           <span className="mono muted xs">{tareas} tareas</span>
         </div>
         <button type="button" role="switch" aria-checked={s.final} onClick={onFinal} className="switch">
